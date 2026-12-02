@@ -6,6 +6,8 @@ import { MonoText } from "@/lib/components/MonoText";
 import { OfflineData } from "@/lib/components/OfflineData";
 import { useMonoStyle } from "@/lib/components/monoui";
 import {
+  AZAN_PRAYERS,
+  AzanPrayer,
   saveSettings,
   Settings,
   useSettings,
@@ -152,6 +154,9 @@ export default function SettingsScreen() {
       notifications: { ...settings.notifications, [key]: value },
     });
 
+  const toggleAzan = (key: AzanPrayer, value: boolean) =>
+    update({ ...settings, azan: { ...settings.azan, [key]: value } });
+
   const needsFix = checks.some((check) => !check.ok);
   const permissions = (
     <>
@@ -240,6 +245,46 @@ export default function SettingsScreen() {
             />
           </View>
         ))}
+
+        {Platform.OS === "android" && (
+          <>
+            <SectionTitle>{t("settings.azan")}</SectionTitle>
+            <MonoText style={{ fontSize: 13, paddingBottom: 4 }}>
+              {t("settings.azan.help")}
+            </MonoText>
+            {AZAN_PRAYERS.map((prayer) => {
+              const notificationOn = settings.notifications[prayer];
+              return (
+                <View
+                  key={prayer}
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    paddingVertical: 4,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <MonoText style={{ fontSize: 16 }}>
+                      {prayerName(prayer)}
+                    </MonoText>
+                    {!notificationOn && settings.azan?.[prayer] && (
+                      <MonoText style={{ fontSize: 12 }}>
+                        {t("settings.azan.needsNotification")}
+                      </MonoText>
+                    )}
+                  </View>
+                  <Switch
+                    value={settings.azan?.[prayer] === true}
+                    onValueChange={(value) => toggleAzan(prayer, value)}
+                    trackColor={{ true: onTrackColor, false: offTrackColor }}
+                    thumbColor={backgroundColor}
+                  />
+                </View>
+              );
+            })}
+          </>
+        )}
 
         {Platform.OS === "android" && (
           <>

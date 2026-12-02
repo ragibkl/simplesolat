@@ -7,12 +7,41 @@ import notifee, {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 
-import { loadSettings } from "@/lib/data/settingsStore";
+import {
+  AZAN_PRAYERS,
+  AzanPrayer,
+  loadSettings,
+} from "@/lib/data/settingsStore";
 import { PrayerTime, WaktuSolat } from "@/lib/domain/prayerTime";
 import { Zone, getZoneLocationText } from "@/lib/domain/zone";
 import { Language, loadLanguage, prayerName, t } from "@/lib/i18n";
 
 export const WAKTU_SOLAT_CHANNEL = "waktu_solat";
+
+// Android: one channel per prayer whose sound is that prayer's azan
+// (assets/azan, copied to res/raw by plugins/withAzanSounds). A channel's
+// sound can't change once created, so a new recording needs a new id.
+const AZAN_CHANNEL_VERSION = "v1";
+export const STOP_AZAN_ACTION = "stop-azan";
+
+function azanChannelId(waktu: AzanPrayer): string {
+  return `azan_${waktu}_${AZAN_CHANNEL_VERSION}`;
+}
+
+function isAzanPrayer(waktu: keyof PrayerTime): waktu is AzanPrayer {
+  return (AZAN_PRAYERS as string[]).includes(waktu);
+}
+
+async function createAzanChannel(waktu: AzanPrayer, lang: Language) {
+  return notifee.createChannel({
+    id: azanChannelId(waktu),
+    name: t(lang, "notification.azanChannel", {
+      prayer: prayerName(lang, waktu),
+    }),
+    sound: `azan_${waktu}`,
+    importance: AndroidImportance.HIGH,
+  });
+}
 
 // Bump when the notification data format changes. Notifications scheduled
 // with an older version are cancelled and rescheduled.
@@ -32,12 +61,15 @@ function notificationIdPrefix(waktuSolat: WaktuSolat, lang: Language): string {
   ].join("::");
 }
 
+// With the azan, the id ends in "::azan", so switching the azan on or off
+// replaces the scheduled reminder.
 function notificationId(
   waktuSolat: WaktuSolat,
   waktu: keyof PrayerTime,
   lang: Language,
+  azan = false,
 ) {
-  return `${notificationIdPrefix(waktuSolat, lang)}::${waktu}`;
+  return `${notificationIdPrefix(waktuSolat, lang)}::${waktu}${azan ? "::azan" : ""}`;
 }
 
 export function getEpochDate(epochSeconds: number): Date {
@@ -51,6 +83,7 @@ async function scheduleWaktuSolatNotification(
   zone: Zone,
   waktu: keyof PrayerTime,
   lang: Language,
+  azan: boolean,
 ) {
   const epochSeconds = waktuSolat.prayerTime[waktu];
   if (epochSeconds === undefined) {
@@ -69,17 +102,20 @@ async function scheduleWaktuSolatNotification(
   }
 
   // Create a channel (required for Android)
-  const channelId = await notifee.createChannel({
-    id: WAKTU_SOLAT_CHANNEL,
-    name: t(lang, "notification.channel"),
-    sound: "default",
-    importance: AndroidImportance.HIGH,
-  });
+  const channelId =
+    azan && isAzanPrayer(waktu)
+      ? await createAzanChannel(waktu, lang)
+      : await notifee.createChannel({
+          id: WAKTU_SOLAT_CHANNEL,
+          name: t(lang, "notification.channel"),
+          sound: "default",
+          importance: AndroidImportance.HIGH,
+        });
 
   // Trigger a notification
   await notifee.createTriggerNotification(
     {
-      id: notificationId(waktuSolat, waktu, lang),
+      id: notificationId(waktuSolat, waktu, lang, azan),
       title: t(lang, "notification.title", {
         prayer: prayerName(lang, waktu),
         time: dateText,
@@ -91,6 +127,20 @@ async function scheduleWaktuSolatNotification(
       android: {
         channelId,
         importance: AndroidImportance.HIGH,
+        // Android 7 and older take the sound from the notification itself.
+        ...(azan && isAzanPrayer(waktu) ? { sound: `azan_${waktu}` } : {}),
+        // Cancelling the notification stops its sound: Stop, a swipe or a
+        // tap (which opens the app) all end the azan.
+        ...(azan
+          ? {
+              actions: [
+                {
+                  title: t(lang, "notification.stopAzan"),
+                  pressAction: { id: STOP_AZAN_ACTION },
+                },
+              ],
+            }
+          : {}),
       },
       // Plain strings only: notifee stores this as an Android Parcel, and
       // nested values have failed to read back (BadParcelableException).
@@ -210,7 +260,10 @@ async function scheduleAll(days: WaktuSolat[], zone: Zone) {
   }
 
   const isIos = Platform.OS === "ios";
-  const { notifications: enabled } = await loadSettings();
+  const { notifications: enabled, azan: azanSettings = {} } =
+    await loadSettings();
+  const withAzan = (waktu: keyof PrayerTime) =>
+    !isIos && isAzanPrayer(waktu) && azanSettings[waktu] === true;
   const lang = await loadLanguage();
   const now = Date.now();
   let candidates: {
@@ -218,6 +271,7 @@ async function scheduleAll(days: WaktuSolat[], zone: Zone) {
     at: number;
     waktuSolat: WaktuSolat;
     waktu: keyof PrayerTime;
+    azan: boolean;
   }[] = [];
   days.forEach((waktuSolat, dayIndex) => {
     const waktuKeys = Object.keys(
@@ -229,11 +283,13 @@ async function scheduleAll(days: WaktuSolat[], zone: Zone) {
       if (epochSeconds * 1000 <= now) continue;
       if (isIos && dayIndex >= IOS_EXTRAS_DAYS && !FIVE_PRAYERS.includes(waktu))
         continue;
+      const azan = withAzan(waktu);
       candidates.push({
-        id: notificationId(waktuSolat, waktu, lang),
+        id: notificationId(waktuSolat, waktu, lang, azan),
         at: epochSeconds * 1000,
         waktuSolat,
         waktu,
+        azan,
       });
     }
   });
@@ -264,9 +320,9 @@ async function scheduleAll(days: WaktuSolat[], zone: Zone) {
 
   // Schedule first, cancel after: a run cut short (background time limit)
   // then leaves extra reminders rather than missing ones.
-  for (const [id, { waktuSolat, waktu }] of wanted) {
+  for (const [id, { waktuSolat, waktu, azan }] of wanted) {
     if (!existing.has(id)) {
-      await scheduleWaktuSolatNotification(waktuSolat, zone, waktu, lang);
+      await scheduleWaktuSolatNotification(waktuSolat, zone, waktu, lang, azan);
     }
   }
   if (nudgeAt !== null && wantedNudge && !existing.has(wantedNudge)) {

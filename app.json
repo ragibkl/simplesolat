@@ -120,6 +120,7 @@
         }
       ],
       "expo-background-task",
+      "./plugins/withAzanSounds",
       [
         "./plugins/withHiddenWidgets",
         {

@@ -3,8 +3,20 @@ import { PrayerTime } from "@/lib/domain/prayerTime";
 
 export type WidgetExtraTime = "imsak" | "syuruk" | "dhuha" | "none";
 
+export type AzanPrayer = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
+export const AZAN_PRAYERS: AzanPrayer[] = [
+  "fajr",
+  "dhuhr",
+  "asr",
+  "maghrib",
+  "isha",
+];
+
 export type Settings = {
   notifications: Record<keyof PrayerTime, boolean>;
+  // Android: play the full azan with this prayer's notification. Off by
+  // default; only takes effect while the prayer's notification is on.
+  azan?: Partial<Record<AzanPrayer, boolean>>;
   // Extra time on the WaktuSolat and WaktuSolatTransparent widgets, next to
   // the five prayers, or none. Dhuha shows nothing where there's no official
   // dhuha (Syuruk is a different time, so it's no stand-in).
