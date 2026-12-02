@@ -91,7 +91,7 @@ export const en = {
     "Prayer times: the official timetables of each country's religious authority (JAKIM, the state muftis, MUIS, KHEU, Kemenag and others); calculated elsewhere. Zone maps: © OpenStreetMap contributors (ODbL) and geoBoundaries. Azan: Adhan Recordings from Doha, Qatar (Internet Archive, public domain).",
   "settings.azan": "Full azan",
   "settings.azan.help":
-    "Plays the full azan with the prayer's notification. It follows your phone's sound settings: silent mode and Do Not Disturb keep it quiet. Tap Stop, or swipe the notification away, to end it.",
+    "Plays the full azan with the prayer's notification. It follows your phone's sound settings: silent mode and Do Not Disturb keep it quiet. To stop it, pull down the notifications, tap Stop or swipe it away.",
   "settings.azan.needsNotification":
     "Turn on this prayer's notification first.",
   "settings.pinned": "Pinned notification",
@@ -266,7 +266,7 @@ export const ms: Record<StringKey, string> = {
     "Waktu solat: jadual rasmi pihak berkuasa agama setiap negara (JAKIM, jabatan mufti negeri, MUIS, KHEU, Kemenag dan lain-lain); dikira di tempat lain. Peta zon: © penyumbang OpenStreetMap (ODbL) dan geoBoundaries. Azan: Adhan Recordings from Doha, Qatar (Internet Archive, domain awam).",
   "settings.azan": "Azan penuh",
   "settings.azan.help":
-    "Memainkan azan penuh bersama notifikasi waktu solat. Ia ikut tetapan bunyi telefon anda: mod senyap dan Jangan Ganggu akan menyenyapkannya. Tekan Hentikan, atau leret notifikasi, untuk menghentikannya.",
+    "Memainkan azan penuh bersama notifikasi waktu solat. Ia ikut tetapan bunyi telefon anda: mod senyap dan Jangan Ganggu akan menyenyapkannya. Untuk menghentikannya, tarik turun notifikasi, tekan Hentikan atau leret notifikasi.",
   "settings.azan.needsNotification": "Hidupkan notifikasi waktu ini dahulu.",
   "settings.pinned": "Notifikasi disemat",
   "settings.pinned.label": "Waktu solat dalam notifikasi",

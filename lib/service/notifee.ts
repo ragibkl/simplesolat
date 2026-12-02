@@ -130,7 +130,9 @@ async function scheduleWaktuSolatNotification(
         // Android 7 and older take the sound from the notification itself.
         ...(azan && isAzanPrayer(waktu) ? { sound: `azan_${waktu}` } : {}),
         // Cancelling the notification stops its sound: Stop, a swipe or a
-        // tap (which opens the app) all end the azan.
+        // tap (which opens the app) all end the azan. So does pulling down
+        // the notification shade: Android ends a notification's sound once
+        // the user has seen it (tested on the realme, 2026-12-02).
         ...(azan
           ? {
               actions: [
