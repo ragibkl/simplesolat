@@ -91,7 +91,8 @@ export const en = {
     "Prayer times: the official timetables of each country's religious authority (JAKIM, the state muftis, MUIS, KHEU, Kemenag and others); calculated elsewhere. Zone maps: © OpenStreetMap contributors (ODbL) and geoBoundaries. Azan: Adhan Recordings from Doha, Qatar (Internet Archive, public domain).",
   "settings.azan": "Full azan",
   "settings.azan.help":
-    "Plays the full azan with the prayer's notification. It follows your phone's sound settings: silent mode and Do Not Disturb keep it quiet. To stop it, pull down the notifications, tap Stop or swipe it away.",
+    "Plays the full azan with the prayer's notification, until it ends or you tap Stop. It stays quiet when your phone is on silent or vibrate, in Do Not Disturb, or during a call. It plays at your notification volume.",
+  "settings.azan.test": "Try azan",
   "settings.azan.needsNotification":
     "Turn on this prayer's notification first.",
   "settings.pinned": "Pinned notification",
@@ -144,7 +145,7 @@ export const en = {
     'To ensure prayer time notifications arrive on time, please find "simplesolat" in the list, tap on it, and select "Unrestricted".',
 
   // Notifications
-  "notification.azanChannel": "Azan: {prayer}",
+  "notification.azanChannel": "Full azan",
   "notification.stopAzan": "Stop azan",
   "notification.channel": "Prayer Times",
   "notification.title": "Waktu Solat - {prayer} at {time}",
@@ -266,7 +267,8 @@ export const ms: Record<StringKey, string> = {
     "Waktu solat: jadual rasmi pihak berkuasa agama setiap negara (JAKIM, jabatan mufti negeri, MUIS, KHEU, Kemenag dan lain-lain); dikira di tempat lain. Peta zon: © penyumbang OpenStreetMap (ODbL) dan geoBoundaries. Azan: Adhan Recordings from Doha, Qatar (Internet Archive, domain awam).",
   "settings.azan": "Azan penuh",
   "settings.azan.help":
-    "Memainkan azan penuh bersama notifikasi waktu solat. Ia ikut tetapan bunyi telefon anda: mod senyap dan Jangan Ganggu akan menyenyapkannya. Untuk menghentikannya, tarik turun notifikasi, tekan Hentikan atau leret notifikasi.",
+    "Memainkan azan penuh bersama notifikasi waktu solat, sehingga habis atau anda tekan Hentikan. Ia senyap ketika telefon dalam mod senyap atau getar, Jangan Ganggu, atau semasa panggilan. Ia ikut kelantangan notifikasi.",
+  "settings.azan.test": "Cuba azan",
   "settings.azan.needsNotification": "Hidupkan notifikasi waktu ini dahulu.",
   "settings.pinned": "Notifikasi disemat",
   "settings.pinned.label": "Waktu solat dalam notifikasi",
@@ -315,7 +317,7 @@ export const ms: Record<StringKey, string> = {
   "prompt.battery.body":
     'Supaya notifikasi waktu solat sampai tepat pada masanya, cari "simplesolat" dalam senarai, ketik, dan pilih "Tanpa had" (Unrestricted).',
 
-  "notification.azanChannel": "Azan: {prayer}",
+  "notification.azanChannel": "Azan penuh",
   "notification.stopAzan": "Hentikan azan",
   "notification.channel": "Waktu Solat",
   "notification.title": "Waktu Solat - {prayer} pada {time}",

@@ -7,7 +7,6 @@ import {
   ThemeProvider,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import notifee, { EventType } from "@notifee/react-native";
 import { useEffect } from "react";
 import { Pressable, useColorScheme, View } from "react-native";
 import * as SystemUI from "expo-system-ui";
@@ -15,7 +14,6 @@ import * as SystemUI from "expo-system-ui";
 import { useMonoStyle } from "@/lib/components/monoui";
 import { useI18n } from "@/lib/i18n";
 import { settingsStore } from "@/lib/data/settingsStore";
-import { STOP_AZAN_ACTION } from "@/lib/service/notifee";
 import { zoneCheckStore } from "@/lib/data/zoneCheckStore";
 import { zoneStore } from "@/lib/data/zoneStore";
 import { requestPermissionsOnFirstLaunch } from "@/lib/service/permissions";
@@ -33,21 +31,6 @@ export default function RootLayout() {
   useEffect(() => {
     requestPermissionsOnFirstLaunch();
   }, []);
-
-  // Stop on an azan notification while the app is open.
-  useEffect(
-    () =>
-      notifee.onForegroundEvent(({ type, detail }) => {
-        if (
-          type === EventType.ACTION_PRESS &&
-          detail.pressAction?.id === STOP_AZAN_ACTION &&
-          detail.notification?.id
-        ) {
-          notifee.cancelNotification(detail.notification.id);
-        }
-      }),
-    [],
-  );
 
   return (
     // The theme tells the native navigation bar (iOS glass buttons) whether

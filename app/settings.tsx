@@ -14,7 +14,7 @@ import {
   WidgetExtraTime,
 } from "@/lib/data/settingsStore";
 import { PrayerTime } from "@/lib/domain/prayerTime";
-import { sendTestNotification } from "@/lib/service/notifee";
+import { playTestAzan, sendTestNotification } from "@/lib/service/notifee";
 import {
   getPermissionChecks,
   PermissionCheck,
@@ -283,6 +283,12 @@ export default function SettingsScreen() {
                 </View>
               );
             })}
+            <View style={{ paddingTop: 8, alignItems: "flex-start" }}>
+              <Button
+                label={t("settings.azan.test")}
+                onPress={() => playTestAzan("dhuhr")}
+              />
+            </View>
           </>
         )}
 
