@@ -88,7 +88,13 @@ export const en = {
   "settings.offlineData": "Offline data",
   "settings.dataSources": "Data sources",
   "settings.dataSources.text":
-    "Prayer times: the official timetables of each country's religious authority (JAKIM, the state muftis, MUIS, KHEU, Kemenag and others); calculated elsewhere. Zone maps: © OpenStreetMap contributors (ODbL) and geoBoundaries.",
+    "Prayer times: the official timetables of each country's religious authority (JAKIM, the state muftis, MUIS, KHEU, Kemenag and others); calculated elsewhere. Zone maps: © OpenStreetMap contributors (ODbL) and geoBoundaries. Azan: Adhan Recordings from Doha, Qatar (Internet Archive, public domain).",
+  "settings.azan": "Full azan",
+  "settings.azan.help":
+    "Plays the full azan with the prayer's notification, until it ends or you tap Stop. It stays quiet when your phone is on silent or vibrate, in Do Not Disturb, or during a call. It plays at your notification volume.",
+  "settings.azan.test": "Try azan",
+  "settings.azan.needsNotification":
+    "Turn on this prayer's notification first.",
   "settings.pinned": "Pinned notification",
   "settings.pinned.label": "Prayer times in notifications",
   "settings.pinned.help":
@@ -139,6 +145,8 @@ export const en = {
     'To ensure prayer time notifications arrive on time, please find "simplesolat" in the list, tap on it, and select "Unrestricted".',
 
   // Notifications
+  "notification.azanChannel": "Full azan",
+  "notification.stopAzan": "Stop azan",
   "notification.channel": "Prayer Times",
   "notification.title": "Waktu Solat - {prayer} at {time}",
   "notification.body": "It is now {prayer} in {place}",
@@ -256,7 +264,12 @@ export const ms: Record<StringKey, string> = {
   "settings.offlineData": "Data luar talian",
   "settings.dataSources": "Sumber data",
   "settings.dataSources.text":
-    "Waktu solat: jadual rasmi pihak berkuasa agama setiap negara (JAKIM, jabatan mufti negeri, MUIS, KHEU, Kemenag dan lain-lain); dikira di tempat lain. Peta zon: © penyumbang OpenStreetMap (ODbL) dan geoBoundaries.",
+    "Waktu solat: jadual rasmi pihak berkuasa agama setiap negara (JAKIM, jabatan mufti negeri, MUIS, KHEU, Kemenag dan lain-lain); dikira di tempat lain. Peta zon: © penyumbang OpenStreetMap (ODbL) dan geoBoundaries. Azan: Adhan Recordings from Doha, Qatar (Internet Archive, domain awam).",
+  "settings.azan": "Azan penuh",
+  "settings.azan.help":
+    "Memainkan azan penuh bersama notifikasi waktu solat, sehingga habis atau anda tekan Hentikan. Ia senyap ketika telefon dalam mod senyap atau getar, Jangan Ganggu, atau semasa panggilan. Ia ikut kelantangan notifikasi.",
+  "settings.azan.test": "Cuba azan",
+  "settings.azan.needsNotification": "Hidupkan notifikasi waktu ini dahulu.",
   "settings.pinned": "Notifikasi disemat",
   "settings.pinned.label": "Waktu solat dalam notifikasi",
   "settings.pinned.help":
@@ -304,6 +317,8 @@ export const ms: Record<StringKey, string> = {
   "prompt.battery.body":
     'Supaya notifikasi waktu solat sampai tepat pada masanya, cari "simplesolat" dalam senarai, ketik, dan pilih "Tanpa had" (Unrestricted).',
 
+  "notification.azanChannel": "Azan penuh",
+  "notification.stopAzan": "Hentikan azan",
   "notification.channel": "Waktu Solat",
   "notification.title": "Waktu Solat - {prayer} pada {time}",
   "notification.body": "Telah masuk waktu {prayer} di {place}",
