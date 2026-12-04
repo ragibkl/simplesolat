@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { AppState } from "react-native";
 
 import { scheduleAllWaktuSolatNotifications } from "@/lib/service/notifee";
 import {
@@ -40,7 +41,24 @@ export function useWaktuSolatWidgetUpdate() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoneKey]);
 
-  // iOS widget timeline (40 days): rebuild when the zone or the day changes.
+  // Also when the app comes back to the front, even with the same zone and
+  // day: iOS keeps the app in memory for days, and the widget's 3-day
+  // timeline ran out meanwhile ("Tap to update"), so opening the app didn't
+  // update it until the app was closed and started again (user report,
+  // 2026-12-04). Tapping the widget opens the app, so that refreshes it.
+  useEffect(() => {
+    if (!zone) return;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        updateIosWidgets(new Date(), zone);
+        updatePinnedNotification(new Date(), zone);
+      }
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoneKey]);
+
+  // iOS widget timeline: rebuild when the zone or the day changes.
   const dayKey = date.toDateString();
   useEffect(() => {
     if (zone) {
