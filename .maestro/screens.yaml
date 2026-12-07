@@ -23,8 +23,10 @@ appId: com.simplesolat.app
     id: "header-settings"
 # Text only on that screen: the header buttons are labelled "Settings" and
 # "Qibla" too, so their names show up on the home screen as well.
+# Settings opens with Language (Permissions moves to the end when all are
+# granted, as on the simulator).
 - extendedWaitUntil:
-    visible: "Permissions"
+    visible: "Language"
     timeout: 10000
 - takeScreenshot: ${MODE}-2-settings
 
