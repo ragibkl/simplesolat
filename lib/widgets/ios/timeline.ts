@@ -1,5 +1,5 @@
 import { WidgetExtraTime } from "@/lib/data/settingsStore";
-import { WaktuSolat } from "@/lib/domain/prayerTime";
+import { WaktuSolat, formatClock } from "@/lib/domain/prayerTime";
 
 import {
   dateText as formatDate,
@@ -36,13 +36,7 @@ export type IosWidgetProps = {
 export type IosWidgetEntry = { date: Date; props: IosWidgetProps };
 
 function timeText(epochSeconds: number): string {
-  return (
-    new Date(epochSeconds * 1000)
-      .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
-      // iOS puts a narrow no-break space (U+202F) before AM/PM.
-      .replace(/\s+/g, " ")
-      .toLowerCase()
-  );
+  return formatClock(new Date(epochSeconds * 1000), { padHour: false });
 }
 
 function startOfDay(ws: WaktuSolat): number {

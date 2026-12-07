@@ -1,5 +1,5 @@
 import { createDataStore } from "./dataStore";
-import { PrayerTime } from "@/lib/domain/prayerTime";
+import { PrayerTime, setTimeFormat, TimeFormat } from "@/lib/domain/prayerTime";
 
 export type WidgetExtraTime = "imsak" | "syuruk" | "dhuha" | "none";
 
@@ -34,6 +34,8 @@ export type Settings = {
   offlineAutoCountry?: string;
   // App language; missing = follow the phone.
   language?: "system" | "en" | "ms";
+  // How times are shown; missing = 12-hour with am/pm.
+  timeFormat?: TimeFormat;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -57,6 +59,7 @@ export const settingsStore = createDataStore<Partial<Settings>>(
 
 // Stored settings may predate newer fields, so fill in the defaults.
 export function withDefaults(stored: Partial<Settings>): Settings {
+  setTimeFormat(stored.timeFormat);
   return {
     ...DEFAULT_SETTINGS,
     ...stored,

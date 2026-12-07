@@ -81,6 +81,9 @@ export const en = {
   "settings.testNotificationSent": "Test notification sent",
   "settings.notifications": "Notifications",
   "settings.dhuhaNote": "Malaysia, Brunei and Indonesia only",
+  "settings.timeFormat": "Time format",
+  "settings.timeFormat.12h": "12-hour (1:07 pm)",
+  "settings.timeFormat.24h": "24-hour (13:07)",
   "settings.widget": "Widget",
   "settings.widget.help":
     "Extra time shown on the Waktu Solat widgets, next to the five prayers. None shows only the five prayers. Dhuha is for Malaysia, Brunei and Indonesia only; elsewhere the widget shows the five prayers.",
@@ -257,6 +260,9 @@ export const ms: Record<StringKey, string> = {
   "settings.testNotificationSent": "Notifikasi ujian dihantar",
   "settings.notifications": "Notifikasi",
   "settings.dhuhaNote": "Malaysia, Brunei dan Indonesia sahaja",
+  "settings.timeFormat": "Format masa",
+  "settings.timeFormat.12h": "12 jam (1:07 pm)",
+  "settings.timeFormat.24h": "24 jam (13:07)",
   "settings.widget": "Widget",
   "settings.widget.help":
     'Waktu tambahan pada widget Waktu Solat, di sebelah lima waktu solat. "Tiada" bermaksud lima waktu solat sahaja. Dhuha untuk Malaysia, Brunei dan Indonesia sahaja; di tempat lain widget menunjukkan lima waktu solat.',

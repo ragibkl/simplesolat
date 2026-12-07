@@ -344,6 +344,16 @@ export default function SettingsScreen() {
           />
         ))}
 
+        <SectionTitle>{t("settings.timeFormat")}</SectionTitle>
+        {(["12h", "24h"] as const).map((option) => (
+          <RadioRow
+            key={option}
+            label={t(`settings.timeFormat.${option}`)}
+            checked={(settings.timeFormat ?? "12h") === option}
+            onPress={() => update({ ...settings, timeFormat: option })}
+          />
+        ))}
+
         <SectionTitle>{t("settings.offlineData")}</SectionTitle>
         <OfflineData />
 
