@@ -61,3 +61,10 @@ export function formatClock(
 export function getTimeText(epochSeconds: number): string {
   return formatClock(new Date(epochSeconds * 1000));
 }
+
+// Without am/pm, for rows of times where it doesn't fit (Android widgets,
+// pinned notification): "05:55" (12-hour) or "13:08" (24-hour). Six
+// columns with am/pm wrapped onto a second line (user's phone, 2026-12-08).
+export function getShortTimeText(epochSeconds: number): string {
+  return getTimeText(epochSeconds).replace(/ [ap]m$/, "");
+}
