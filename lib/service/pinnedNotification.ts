@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 
 import PinnedNotification from "@/modules/pinned-notification";
 import { loadSettings } from "@/lib/data/settingsStore";
-import { getTimeText, WaktuSolat } from "@/lib/domain/prayerTime";
+import { getShortTimeText, WaktuSolat } from "@/lib/domain/prayerTime";
 import { getZoneDisplayName, Zone } from "@/lib/domain/zone";
 import { Language, prayerName, resolveLanguage, t } from "@/lib/i18n/translate";
 
@@ -25,7 +25,7 @@ function dayColumns(waktuSolat: WaktuSolat, lang: Language) {
   ].map(({ label, start, end }) => ({
     label,
     // No am/pm, so five columns fit across a phone.
-    time: getTimeText(start).replace(/\s*[ap]\.?\s?m\.?$/i, ""),
+    time: getShortTimeText(start),
     start: start * 1000,
     end: end === undefined ? null : end * 1000,
   }));

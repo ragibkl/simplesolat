@@ -5,7 +5,7 @@ import {
 } from "react-native-android-widget";
 
 import { MonoTextWidget } from "@/lib/components/MonoTextWidget";
-import { getTimeText } from "@/lib/domain/prayerTime";
+import { getShortTimeText } from "@/lib/domain/prayerTime";
 
 type ColumnTextProps = {
   children: string;
@@ -60,7 +60,7 @@ export function WaktuColumn(props: WaktuColumnProps) {
         {label}
       </ColumnText>
       <ColumnText textStyle={textStyle} wrapperStyle={wrapperStyle} bold={bold}>
-        {getTimeText(start)}
+        {getShortTimeText(start)}
       </ColumnText>
     </FlexWidget>
   );
