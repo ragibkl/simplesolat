@@ -42,7 +42,7 @@ function widgetMoments(prayerTime: PrayerTime): number[] {
 async function widgetsKey(date: Date, zone: Zone, waktuSolat: WaktuSolat) {
   const now = date.getTime() / 1000;
   const times = widgetMoments(waktuSolat.prayerTime);
-  const { widgetExtraTime, widgetExtraTimeChosen, language } =
+  const { widgetExtraTime, widgetExtraTimeChosen, language, timeFormat } =
     await loadSettings();
   return JSON.stringify([
     resolveLanguage(language),
@@ -52,6 +52,8 @@ async function widgetsKey(date: Date, zone: Zone, waktuSolat: WaktuSolat) {
     times.filter((t) => t <= now).length,
     widgetExtraTime,
     widgetExtraTimeChosen ?? null,
+    // Switching between 12- and 24-hour redraws the widgets.
+    timeFormat ?? "12h",
     Appearance.getColorScheme() ?? null,
   ]);
 }
