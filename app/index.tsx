@@ -3,7 +3,13 @@ import { Link } from "expo-router";
 import { useState } from "react";
 import { Linking, Platform, Pressable, View } from "react-native";
 
-import { getSyurukEnd, getTimeText, WaktuSolat } from "@/lib/domain/prayerTime";
+import { useSettings } from "@/lib/data/settingsStore";
+import {
+  formatClock,
+  getSyurukEnd,
+  getTimeText,
+  WaktuSolat,
+} from "@/lib/domain/prayerTime";
 import {
   gmtLabel,
   phoneOffsetMinutes,
@@ -197,7 +203,7 @@ function PrayerTimePage(props: {
 function whenText(lang: "en" | "ms", epochMs: number, now: Date): string {
   const at = new Date(epochMs);
   if (at.toDateString() === now.toDateString()) {
-    return at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return formatClock(at, { padHour: false });
   }
   return shortDateText(lang, at);
 }
@@ -325,6 +331,8 @@ export default function Index() {
   const { waktuSolatTomorrow, tomorrowFailure, retryTomorrow, tomorrow } =
     useWaktuSolatTomorrow();
   useWaktuSolatWidgetUpdate();
+  // Re-render with the chosen time format when it changes.
+  useSettings();
 
   const { lang, t } = useI18n();
   const locationText = zone ? getZoneLocationText(zone) : t("home.noLocation");

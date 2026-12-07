@@ -14,7 +14,12 @@ import {
   AzanPrayer,
   loadSettings,
 } from "@/lib/data/settingsStore";
-import { PrayerTime, WaktuSolat } from "@/lib/domain/prayerTime";
+import {
+  formatClock,
+  getTimeFormat,
+  PrayerTime,
+  WaktuSolat,
+} from "@/lib/domain/prayerTime";
 import { Zone, getZoneLocationText } from "@/lib/domain/zone";
 import { Language, loadLanguage, prayerName, t } from "@/lib/i18n";
 
@@ -35,9 +40,8 @@ function reminderText(
   lang: Language,
   epochSeconds: number,
 ) {
-  const dateText = getEpochDate(epochSeconds).toLocaleString([], {
-    hour: "2-digit",
-    minute: "2-digit",
+  const dateText = formatClock(getEpochDate(epochSeconds), {
+    padHour: false,
   });
   return {
     title: t(lang, "notification.title", {
@@ -76,13 +80,14 @@ export async function playTestAzan(prayer: AzanPrayer) {
 // with an older version are cancelled and rescheduled.
 const NOTIFICATION_VERSION = "v2";
 
-// The language is part of the id, so changing it replaces the scheduled
-// reminders (existing ids are otherwise left alone).
+// The language (and the 24-hour format, when chosen) is part of the id, so
+// changing it replaces the scheduled reminders, whose titles show the time
+// (existing ids are otherwise left alone).
 function notificationIdPrefix(waktuSolat: WaktuSolat, lang: Language): string {
   return [
     WAKTU_SOLAT_CHANNEL,
     NOTIFICATION_VERSION,
-    lang,
+    getTimeFormat() === "24h" ? `${lang}-24h` : lang,
     waktuSolat.year,
     waktuSolat.month,
     waktuSolat.date,

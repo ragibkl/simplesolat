@@ -27,11 +27,37 @@ export type WaktuSolat = {
   prayerTime: PrayerTime;
 };
 
+// am/pm by default, or 24-hour from Settings. Formatted by hand, not with
+// the phone's locale: a phone in English (UK) showed 24-hour times while its
+// own clock showed 4:41 pm (user report, 2026-12-07).
+export type TimeFormat = "12h" | "24h";
+
+// Set from the stored settings whenever they're read (loadSettings,
+// useSettings), so every caller, including widget and background runs, uses
+// the chosen format.
+let currentTimeFormat: TimeFormat = "12h";
+
+export function getTimeFormat(): TimeFormat {
+  return currentTimeFormat;
+}
+
+export function setTimeFormat(format: TimeFormat | undefined) {
+  currentTimeFormat = format ?? "12h";
+}
+
+// "05:44 am" / "05:44" (padHour: false gives "5:44 am"; 24-hour keeps "05:44").
+export function formatClock(
+  date: Date,
+  options: { padHour?: boolean; format?: TimeFormat } = {},
+): string {
+  const { padHour = true, format = currentTimeFormat } = options;
+  const h = date.getHours();
+  const m = String(date.getMinutes()).padStart(2, "0");
+  if (format === "24h") return `${String(h).padStart(2, "0")}:${m}`;
+  const h12 = h % 12 || 12;
+  return `${padHour ? String(h12).padStart(2, "0") : h12}:${m} ${h < 12 ? "am" : "pm"}`;
+}
+
 export function getTimeText(epochSeconds: number): string {
-  const date = new Date(0);
-  date.setUTCSeconds(epochSeconds);
-  return date.toLocaleString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatClock(new Date(epochSeconds * 1000));
 }
