@@ -36,7 +36,12 @@ export type IosWidgetProps = {
 export type IosWidgetEntry = { date: Date; props: IosWidgetProps };
 
 function timeText(epochSeconds: number): string {
-  return formatClock(new Date(epochSeconds * 1000), { padHour: false });
+  // A plain space on iOS, as before (the widget font spaced the narrow one
+  // oddly).
+  return formatClock(new Date(epochSeconds * 1000), { padHour: false }).replace(
+    /\s/g,
+    " ",
+  );
 }
 
 function startOfDay(ws: WaktuSolat): number {
