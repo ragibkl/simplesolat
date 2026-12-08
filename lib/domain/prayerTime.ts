@@ -45,12 +45,13 @@ export function setTimeFormat(format: TimeFormat | undefined) {
   currentTimeFormat = format ?? "12h";
 }
 
-// "05:44 am" / "05:44" (padHour: false gives "5:44 am"; 24-hour keeps "05:44").
+// "5:44 am" / "05:44" (12-hour without the leading zero, as phones showed it
+// before: with it, am/pm no longer fit the Android widget columns).
 export function formatClock(
   date: Date,
   options: { padHour?: boolean; format?: TimeFormat } = {},
 ): string {
-  const { padHour = true, format = currentTimeFormat } = options;
+  const { padHour = false, format = currentTimeFormat } = options;
   const h = date.getHours();
   const m = String(date.getMinutes()).padStart(2, "0");
   if (format === "24h") return `${String(h).padStart(2, "0")}:${m}`;
@@ -62,9 +63,8 @@ export function getTimeText(epochSeconds: number): string {
   return formatClock(new Date(epochSeconds * 1000));
 }
 
-// Without am/pm, for rows of times where it doesn't fit (Android widgets,
-// pinned notification): "05:55" (12-hour) or "13:08" (24-hour). Six
-// columns with am/pm wrapped onto a second line (user's phone, 2026-12-08).
+// Without am/pm, for the pinned notification's five columns: "5:55" (12-hour)
+// or "13:08" (24-hour).
 export function getShortTimeText(epochSeconds: number): string {
   return getTimeText(epochSeconds).replace(/ [ap]m$/, "");
 }
