@@ -56,7 +56,9 @@ export function formatClock(
   const m = String(date.getMinutes()).padStart(2, "0");
   if (format === "24h") return `${String(h).padStart(2, "0")}:${m}`;
   const h12 = h % 12 || 12;
-  return `${padHour ? String(h12).padStart(2, "0") : h12}:${m} ${h < 12 ? "am" : "pm"}`;
+  // A narrow no-break space before am/pm, as Android itself formats times:
+  // a full space made the Android widget's columns too wide (2026-12-08).
+  return `${padHour ? String(h12).padStart(2, "0") : h12}:${m}\u202F${h < 12 ? "am" : "pm"}`;
 }
 
 export function getTimeText(epochSeconds: number): string {
@@ -66,5 +68,5 @@ export function getTimeText(epochSeconds: number): string {
 // Without am/pm, for the pinned notification's five columns: "5:55" (12-hour)
 // or "13:08" (24-hour).
 export function getShortTimeText(epochSeconds: number): string {
-  return getTimeText(epochSeconds).replace(/ [ap]m$/, "");
+  return getTimeText(epochSeconds).replace(/\s[ap]m$/, "");
 }
