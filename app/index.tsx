@@ -336,7 +336,9 @@ export default function Index() {
 
   const { lang, t } = useI18n();
   const locationText = zone ? getZoneLocationText(zone) : t("home.noLocation");
-  const zoneText = zone ? getZoneInfoText(zone, lang) : t("home.noLocation");
+  const zoneText = zone
+    ? getZoneInfoText(zone, lang, date)
+    : t("home.noLocation");
 
   return (
     <MonoScrollPage>

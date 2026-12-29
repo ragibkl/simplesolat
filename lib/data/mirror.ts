@@ -31,11 +31,10 @@ export class MirrorError extends Error {
 // name changes when their content does, like the dated maps).
 export type Policy = { checkEveryMs: number | null };
 
-// The small lists (countries, zones, methods) are checked daily, so data
-// fixes such as a new zone map reach phones within a day; an unchanged file
-// costs a 304. Prayer-time months are checked weekly.
+// The small lists (countries, zones, methods) and the current zone's months
+// are checked daily, so corrections and new zone maps reach phones within a
+// day; an unchanged file costs a 304.
 export const DAILY: Policy = { checkEveryMs: 24 * 60 * 60 * 1000 };
-export const WEEKLY: Policy = { checkEveryMs: 7 * 24 * 60 * 60 * 1000 };
 export const NEVER: Policy = { checkEveryMs: null };
 
 type Meta = { etag: string | null; checkedAt: number };

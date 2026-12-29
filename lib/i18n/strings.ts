@@ -29,7 +29,7 @@ export const en = {
   "home.failure.server":
     "Couldn't load the prayer times: the server didn't answer.",
   "home.noLocation": "Location not set",
-  "zone.source": "{zone} - Source: {source}",
+  "zone.source": "Source: {source}",
   "zone.calculated": "Calculated ({method})",
   "zone.unknownCountry": "Unknown",
   "zone.stale.off":
@@ -209,7 +209,7 @@ export const ms: Record<StringKey, string> = {
   "home.failure.server":
     "Waktu solat tidak dapat dimuatkan: pelayan tidak menjawab.",
   "home.noLocation": "Lokasi belum ditetapkan",
-  "zone.source": "{zone} - Sumber: {source}",
+  "zone.source": "Sumber: {source}",
   "zone.calculated": "Kiraan ({method})",
   "zone.unknownCountry": "Tidak diketahui",
   "zone.stale.off":
