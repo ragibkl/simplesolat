@@ -3,7 +3,7 @@
 ## Design Principles
 
 - **Privacy-first zone resolution** — GPS-to-zone lookup happens entirely on-device using geojson polygon data. No location data is sent to any server. The CDN only receives the zone code in the prayer times URL path.
-- **Minimal network calls** — Geojson and zone config are cached to disk (indefinite / 1 month). Prayer times cached for 2 months. Most days require zero network requests.
+- **Minimal network calls** — Files from the CDN are kept on the phone. The small lists and the current zone's and country's prayer times are checked once a day; an unchanged file costs a 304. Maps have dated names and are never re-checked.
 - **Offline-capable** — Official zones cache 2 months of prayer times per visited zone. Calculated zones (adhan-js) work entirely offline with no network access needed.
 - **Fully automatic widgets** — Home screen widgets update automatically in the background every 15 minutes. When you cross a zone boundary (e.g., driving from KL to Johor), the widget detects the new zone via GPS and refreshes with the correct prayer times — no need to open the app or manually select a zone.
 - **Dynamic country support** — Supported countries and zone data are driven by upstream `countries.yaml`. Adding a new country requires no app update.
@@ -32,11 +32,12 @@ GPS → Country Detection (bundled ADM0) → Zone Resolution (fetched geojson) �
 
 1. **Country detection** — Bundled Natural Earth ADM0 geojson (729KB) → country ISO code (sync, instant)
    - `ISO_A2` comes from Natural Earth's `ISO_A2` field, except where that is `-99`: there it takes `ISO_A2_EH`, which has the real code for France (FR), Norway (NO), Kosovo (XK) and a few territories. Without this, France never matched its UOIF method. The 13 features still at `-99` are disputed areas and bases with no ISO code.
-2. **Country config** — Fetch `countries.yaml` from CDN (cached 1 month) → check if country is officially supported
+2. **Country config** — `countries.yaml` (checked daily) → check if country is officially supported
 3. **Zone lookup** — Fetch country's geojson + mapping from CDN (cached indefinitely by URL) → `PolygonLookup.search()` → shapeName → mapping → zone code
-4. **Zone timezone** — Fetch `zones/{CC}.yaml` from CDN (cached 1 month) → IANA timezone for the zone
-5. **Result** — `OfficialZone { zone, country, state, district, timezone, source }` or `CalculatedZone` for unsupported countries
-6. Zone is persisted to AsyncStorage via `zoneStore`
+4. **Zone timezone** — `zones/{CC}.yaml` (checked daily) → IANA timezone, and `official`: the authority's own name for the zone by date (`MFSWK05` is JAKIM's SWK02 until the end of 2026, then Mufti Sarawak's Zon 5). The home screen shows that, never a code made up by simplesolat-data
+5. **Result** — `OfficialZone { zone, country, state, district, timezone, source, official }` or `CalculatedZone` for unsupported countries
+6. **Better fix** — A rough fix near another zone gets one precise fix, unless both zones have the same times for the coming week (`lib/service/sameTimes.ts`)
+7. Zone is persisted to AsyncStorage via `zoneStore`
 
 ### 3. Prayer Time Fetching
 
@@ -91,16 +92,15 @@ Each run:
 
 ## Caching
 
-| Data            | Storage           | TTL                        | Abstraction                           |
-| --------------- | ----------------- | -------------------------- | ------------------------------------- |
-| countries.yaml  | AsyncStorage      | 1 month                    | `asyncCacheStore.getCachedOrFetch`    |
-| zones/{CC}.yaml | AsyncStorage      | 1 month                    | `asyncCacheStore.getCachedOrFetch`    |
-| GeoJSON         | documentDirectory | Indefinite (by URL)        | `fileCacheStore.getCachedFileOrFetch` |
-| Mappings        | documentDirectory | Indefinite (by URL)        | `fileCacheStore.getCachedFileOrFetch` |
-| Prayer times    | AsyncStorage      | Trimmed daily (>24h old)   | `waktuSolatStore` (React context)     |
-| Zone            | AsyncStorage      | Until GPS detects new zone | `zoneStore` (React context)           |
+| Data                               | Where                            | Checked                     |
+| ---------------------------------- | -------------------------------- | --------------------------- |
+| countries.yaml, zones/{CC}.yaml    | `lib/data/mirror.ts` (files)     | Daily                       |
+| GeoJSON, mappings                  | `lib/data/mirror.ts` (files)     | Never (dated names)         |
+| Current zone's months              | `lib/data/mirror.ts` (files)     | Daily                       |
+| Whole country, this month and next | `lib/data/countryStore.ts` files | Daily; other kept: weekly   |
+| Zone                               | `zoneStore` (AsyncStorage)       | Until GPS finds another one |
 
-GeoJSON/mapping invalidation: URLs in `countries.yaml` are datestamped. New date = new URL = cache miss → fetch. `clearStaleFiles()` removes old files.
+GeoJSON/mapping invalidation: URLs in `countries.yaml` are datestamped. New date = new URL → fetch. `removeOthers()` deletes the old ones.
 
 ## Per-Zone Mutex
 

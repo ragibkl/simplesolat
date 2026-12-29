@@ -16,7 +16,10 @@ import { CDN_URL } from "./mirror";
 // are deleted whenever the country file changes.
 
 const root = new Directory(Paths.document, "offline");
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+// How often to check a kept country, and the one you're in.
+export const KEPT_COUNTRY_CHECK_MS = 7 * DAY_MS;
+export const CURRENT_COUNTRY_CHECK_MS = DAY_MS;
 
 type Meta = { etag: string | null; checkedAt: number };
 
@@ -54,19 +57,20 @@ async function saveAtomically(file: File, text: string) {
 
 export type SyncResult = "updated" | "unchanged" | "fresh" | "missing";
 
-// Downloads (or checks) one country month. Fresh copies are left alone for a
-// week unless `force`; a check of an unchanged file costs a 304. Throws when
+// Downloads (or checks) one country month. A copy checked less than
+// `checkEveryMs` ago is left alone (0: always check); a check of an unchanged
+// file costs a 304. Throws when
 // offline or the server fails (callers in the background ignore that).
 export function syncCountryMonth(
   cc: string,
   month: string,
-  force = false,
+  checkEveryMs: number,
 ): Promise<SyncResult> {
   return coalesce(`country:${cc}:${month}`, async () => {
     const file = countryFile(cc, month);
     const meta = readMeta(cc, month);
     const now = Date.now();
-    if (!force && file.exists && meta && now - meta.checkedAt < WEEK_MS) {
+    if (file.exists && meta && now - meta.checkedAt < checkEveryMs) {
       return "fresh";
     }
     const response = await fetch(

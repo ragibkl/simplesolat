@@ -1,5 +1,7 @@
 import { Language, t } from "@/lib/i18n/translate";
 
+import type { OfficialLabel } from "@/lib/remote/simplesolat";
+
 import { getCalculationMethod } from "./adhanCalculator";
 
 export type OfficialZone = {
@@ -10,7 +12,17 @@ export type OfficialZone = {
   district: string;
   timezone: string;
   source: string;
+  // The authority's own zone names, by date. Missing on a zone saved by an
+  // older version, until the next location check.
+  official?: OfficialLabel[];
 };
+
+const dayKey = (date: Date) =>
+  [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
 
 export type CalculatedZone = {
   type: "calculated";
@@ -37,9 +49,20 @@ export function getZoneLocationText(zone: Zone): string {
   return zone.countryName;
 }
 
-export function getZoneInfoText(zone: Zone, lang: Language = "en"): string {
+// The authority and its own name for the zone on that date ("Source: JAKIM,
+// SWK08"). Codes made up by simplesolat-data are never shown.
+export function getZoneInfoText(
+  zone: Zone,
+  lang: Language = "en",
+  date: Date = new Date(),
+): string {
   if (zone.type === "official") {
-    return t(lang, "zone.source", { zone: zone.zone, source: zone.source });
+    const day = dayKey(date);
+    const label = zone.official?.filter((o) => !o.from || o.from <= day).at(-1);
+    const source = label?.source ?? zone.source;
+    return t(lang, "zone.source", {
+      source: label?.zone ? `${source}, ${label.zone}` : source,
+    });
   }
   return t(lang, "zone.calculated", {
     method: getCalculationMethod(zone.country).label,

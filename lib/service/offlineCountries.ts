@@ -1,6 +1,8 @@
 import { addMonths } from "date-fns";
 
 import {
+  CURRENT_COUNTRY_CHECK_MS,
+  KEPT_COUNTRY_CHECK_MS,
   removeCountry,
   removeCountryMonthsBefore,
   syncCountryMonth,
@@ -21,11 +23,11 @@ const months = (date: Date) => [monthKey(date), monthKey(addMonths(date, 1))];
 
 // The country's map files first (so its zones can be found offline), then
 // the prayer times.
-async function syncCountry(cc: string, date: Date, force = false) {
+async function syncCountry(cc: string, date: Date, checkEveryMs: number) {
   await syncCountryMaps(cc);
   const results: SyncResult[] = [];
   for (const month of months(date)) {
-    results.push(await syncCountryMonth(cc, month, force));
+    results.push(await syncCountryMonth(cc, month, checkEveryMs));
   }
   return results;
 }
@@ -33,13 +35,14 @@ async function syncCountry(cc: string, date: Date, force = false) {
 // After a zone file was downloaded for a lookup: fetch the whole country too,
 // in the background, so the rest of it works offline.
 export function syncCountryInBackground(cc: string) {
-  syncCountry(cc, new Date()).catch((error) =>
+  syncCountry(cc, new Date(), CURRENT_COUNTRY_CHECK_MS).catch((error) =>
     console.log(`country ${cc} not downloaded:`, error),
   );
 }
 
 // From the background update and when the app opens. Adds the country you're
-// in (once per arrival), then checks every kept country. Never throws.
+// in (once per arrival), then checks every kept country: the one you're in
+// daily, so corrections arrive within a day, others weekly. Never throws.
 export async function syncOfflineCountries(date: Date, zone: Zone | null) {
   try {
     let settings = await loadSettings();
@@ -59,7 +62,13 @@ export async function syncOfflineCountries(date: Date, zone: Zone | null) {
     removeCountryMonthsBefore(monthKey(date));
     for (const cc of kept) {
       try {
-        await syncCountry(cc, date);
+        await syncCountry(
+          cc,
+          date,
+          cc === settings.offlineAutoCountry
+            ? CURRENT_COUNTRY_CHECK_MS
+            : KEPT_COUNTRY_CHECK_MS,
+        );
       } catch (error) {
         console.log(`country ${cc} not synced:`, error);
       }
@@ -76,7 +85,7 @@ export async function downloadCountryNow(cc: string) {
   const kept = new Set(settings.offlineCountries ?? []);
   kept.add(cc);
   await saveSettings({ ...settings, offlineCountries: [...kept] });
-  const results = await syncCountry(cc, new Date(), true);
+  const results = await syncCountry(cc, new Date(), 0);
   if (results[0] === "missing") throw new Error("not published");
 }
 

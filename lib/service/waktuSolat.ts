@@ -2,12 +2,7 @@ import { addDays, addMonths, subMonths } from "date-fns";
 
 import { removeLegacyCaches } from "@/lib/data/legacyCache";
 import { readZoneFromCountry } from "@/lib/data/countryStore";
-import {
-  getText,
-  hasFile,
-  removeMonthsBefore,
-  WEEKLY,
-} from "@/lib/data/mirror";
+import { DAILY, getText, hasFile, removeMonthsBefore } from "@/lib/data/mirror";
 import { zoneStore } from "@/lib/data/zoneStore";
 import { calculateWaktuSolat } from "@/lib/domain/adhanCalculator";
 import { localTimeToEpoch } from "@/lib/domain/datetime";
@@ -18,7 +13,7 @@ import { loadMethods } from "./methods";
 import { syncCountryInBackground } from "./offlineCountries";
 
 // Official prayer times are the CDN's month files, kept in the mirror on the
-// phone (cdn/prayer-times/MY/SGR01/2026-11.json) and checked weekly, so
+// phone (cdn/prayer-times/MY/SGR01/2026-11.json) and checked daily, so
 // corrections arrive. A zone with no file of its own is read from a whole
 // country kept for offline use (lib/data/countryStore.ts). Calculated zones
 // are worked out on the phone.
@@ -66,10 +61,10 @@ function toWaktuSolat(
 // whole country afterwards, in the background, for offline use.
 async function monthText(zone: OfficialZone, month: string): Promise<string> {
   const path = monthPath(zone, month);
-  if (hasFile(path)) return getText(path, WEEKLY);
+  if (hasFile(path)) return getText(path, DAILY);
   const fromCountry = await readZoneFromCountry(zone.country, zone.zone, month);
   if (fromCountry) return fromCountry;
-  const text = await getText(path, WEEKLY);
+  const text = await getText(path, DAILY);
   syncCountryInBackground(zone.country);
   return text;
 }

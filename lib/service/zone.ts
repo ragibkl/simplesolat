@@ -14,6 +14,7 @@ import { zoneCheckStore } from "@/lib/data/zoneCheckStore";
 import { zoneStore } from "@/lib/data/zoneStore";
 import { CalculatedZone, OfficialZone, Zone } from "@/lib/domain/zone";
 import { CountryConfig, ZoneConfig } from "@/lib/remote/simplesolat";
+import { sameTimes } from "@/lib/service/sameTimes";
 
 import countriesGeoData from "@/assets/geodata/countries-adm0.json";
 
@@ -200,6 +201,12 @@ function nearbyCountries(lat: number, lng: number): string[] {
     .map(([iso]) => iso);
 }
 
+function officialLabels(country: CountryConfig, zone: ZoneConfig) {
+  if (zone.official) return zone.official;
+  const source = zone.source ?? country.source;
+  return [country.official_codes ? { zone: zone.code, source } : { source }];
+}
+
 // The official zone containing the point in this country's detailed map.
 async function lookupOfficialZone(
   countryConfig: CountryConfig,
@@ -230,6 +237,7 @@ async function lookupOfficialZone(
     district,
     timezone: zoneConfig.timezone,
     source: zoneConfig.source ?? countryConfig.source,
+    official: officialLabels(countryConfig, zoneConfig),
   };
 }
 
@@ -327,8 +335,9 @@ const AROUND_STEPS_DEG = [0.01, 0.02, 0.03, 0.045];
 const KM_PER_DEG = 111;
 
 // Whether a point within `radiusKm` of the fix belongs to another official
-// zone of the same country (the sea and other countries don't count).
-async function nearAnotherZone(
+// zone of the same country (the sea and other countries don't count). A zone
+// with the same times doesn't count either: a better fix wouldn't change them.
+async function nearOtherTimes(
   zone: OfficialZone,
   lat: number,
   lng: number,
@@ -338,6 +347,7 @@ async function nearAnotherZone(
     (c) => c.code === zone.country,
   );
   if (!countryConfig) return false;
+  const same = new Set([zone.zone]);
   for (const step of AROUND_STEPS_DEG) {
     if (step * KM_PER_DEG > radiusKm + 0.5) break;
     for (const [dLat, dLng] of DIRECTIONS) {
@@ -346,7 +356,9 @@ async function nearAnotherZone(
         lat + dLat * step,
         lng + dLng * step,
       );
-      if (other?.type === "official" && other.zone !== zone.zone) return true;
+      if (other?.type !== "official" || same.has(other.zone)) continue;
+      if (!(await sameTimes(zone, other, new Date()))) return true;
+      same.add(other.zone);
     }
   }
   return false;
@@ -376,7 +388,7 @@ async function resolveZoneOnce(
   const rough = accuracy === null || accuracy > TRUSTED_ACCURACY_M;
   if (zone.type === "official" && rough) {
     const radiusKm = Math.min(Math.max((accuracy ?? 3000) / 1000, 1), 5);
-    if (await nearAnotherZone(zone, latitude, longitude, radiusKm)) {
+    if (await nearOtherTimes(zone, latitude, longitude, radiusKm)) {
       const precise = await getPreciseLocation(options);
       if (precise) {
         return await lookupZoneByGps(
