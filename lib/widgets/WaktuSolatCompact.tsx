@@ -16,7 +16,7 @@ import { TimesTable } from "./TimesTable";
 import { WaktuSolatWidgetProps } from "./WaktuSolat";
 import { getWidgetColumns } from "./widgetColumns";
 
-// The five prayers. Made wider (5 columns on most phones), it also shows the
+// The five prayers. When it is wide enough, it also shows the
 // extra time picked in Settings.
 export function WaktuSolatCompact(props: WaktuSolatWidgetProps) {
   const {
