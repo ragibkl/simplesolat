@@ -86,7 +86,7 @@ export const en = {
   "settings.timeFormat.24h": "24-hour (13:07)",
   "settings.widget": "Widget",
   "settings.widget.help":
-    "Extra time shown on the Waktu Solat widgets, next to the five prayers. None shows only the five prayers. Dhuha is for Malaysia, Brunei and Indonesia only; elsewhere the widget shows the five prayers.",
+    "Extra time shown on the Waktu Solat widgets, next to the five prayers. None shows only the five prayers. The Compact widget shows it when you make it wider. Dhuha is for Malaysia, Brunei and Indonesia only; elsewhere the widget shows the five prayers.",
   "settings.widget.none": "None",
   "settings.offlineData": "Offline data",
   "settings.dataSources": "Data sources",
@@ -265,7 +265,7 @@ export const ms: Record<StringKey, string> = {
   "settings.timeFormat.24h": "24 jam (13:07)",
   "settings.widget": "Widget",
   "settings.widget.help":
-    'Waktu tambahan pada widget Waktu Solat, di sebelah lima waktu solat. "Tiada" bermaksud lima waktu solat sahaja. Dhuha untuk Malaysia, Brunei dan Indonesia sahaja; di tempat lain widget menunjukkan lima waktu solat.',
+    'Waktu tambahan pada widget Waktu Solat, di sebelah lima waktu solat. "Tiada" bermaksud lima waktu solat sahaja. Widget Compact menunjukkannya apabila anda lebarkan widget itu. Dhuha untuk Malaysia, Brunei dan Indonesia sahaja; di tempat lain widget menunjukkan lima waktu solat.',
   "settings.widget.none": "Tiada",
   "settings.offlineData": "Data luar talian",
   "settings.dataSources": "Sumber data",
