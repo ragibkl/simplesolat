@@ -2,7 +2,7 @@
   "expo": {
     "name": "simplesolat",
     "slug": "simplesolat",
-    "version": "1.4.3",
+    "version": "1.4.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "simplesolat",
@@ -81,7 +81,8 @@
               "targetCellHeight": 1,
               "description": "prayer times widget",
               "previewImage": "./assets/widget-preview/waktu-solat.png",
-              "updatePeriodMillis": 1800000
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
             },
             {
               "name": "WaktuSolatTransparent",
@@ -92,7 +93,8 @@
               "targetCellHeight": 1,
               "description": "prayer times widget (transparent background)",
               "previewImage": "./assets/widget-preview/waktu-solat-transparent.png",
-              "updatePeriodMillis": 1800000
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
             },
             {
               "name": "WaktuSolatImsak",
@@ -103,7 +105,8 @@
               "targetCellHeight": 1,
               "description": "prayer times widget with imsak",
               "previewImage": "./assets/widget-preview/waktu-solat-with-imsak.png",
-              "updatePeriodMillis": 1800000
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
             },
             {
               "name": "WaktuSolatCompact",
@@ -114,7 +117,8 @@
               "targetCellHeight": 1,
               "description": "prayer times widget (compact)",
               "previewImage": "./assets/widget-preview/waktu-solat-compact.png",
-              "updatePeriodMillis": 1800000
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
             }
           ]
         }
@@ -127,6 +131,19 @@
           "widgets": [
             "WaktuSolatImsak"
           ]
+        }
+      ],
+      [
+        "./plugins/withWidgetMinResize",
+        {
+          "widgets": [
+            "WaktuSolat",
+            "WaktuSolatTransparent",
+            "WaktuSolatImsak",
+            "WaktuSolatCompact"
+          ],
+          "minResizeWidth": "220dp",
+          "minResizeHeight": "40dp"
         }
       ],
       "expo-status-bar",

@@ -70,13 +70,24 @@ export function withDefaults(stored: Partial<Settings>): Settings {
   };
 }
 
-// The old WaktuSolatImsak widget (hidden from the picker, still working where
-// placed) follows the setting once the user has chosen one. Settings are saved
-// whole, so a stored "syuruk" may just be the default; anything else was picked.
-export function imsakWidgetExtraTime(settings: Settings): WidgetExtraTime {
+// The extra time the user has picked, if any. Settings are saved whole, so a
+// stored "syuruk" may just be the default; anything else was picked.
+function chosenExtraTime(settings: Settings): WidgetExtraTime | undefined {
   const chosen =
     settings.widgetExtraTimeChosen || settings.widgetExtraTime !== "syuruk";
-  return chosen ? settings.widgetExtraTime : "imsak";
+  return chosen ? settings.widgetExtraTime : undefined;
+}
+
+// The old WaktuSolatImsak widget (hidden from the picker, still working where
+// placed) follows the setting once the user has chosen one.
+export function imsakWidgetExtraTime(settings: Settings): WidgetExtraTime {
+  return chosenExtraTime(settings) ?? "imsak";
+}
+
+// The Compact widget showed only the five prayers before it could be resized,
+// so it adds an extra time only for those who picked one.
+export function compactWidgetExtraTime(settings: Settings): WidgetExtraTime {
+  return chosenExtraTime(settings) ?? "none";
 }
 
 export async function loadSettings(): Promise<Settings> {

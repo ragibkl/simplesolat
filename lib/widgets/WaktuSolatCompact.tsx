@@ -1,93 +1,43 @@
 import { startOfMinute } from "date-fns";
 import React from "react";
 import {
-  FlexWidget,
   requestWidgetUpdate,
   WidgetTaskHandlerProps,
 } from "react-native-android-widget";
 
-import { MonoTextWidget } from "@/lib/components/MonoTextWidget";
 import { PrayerTime } from "@/lib/domain/prayerTime";
-import { getZoneDisplayName, Zone } from "@/lib/domain/zone";
+import { Zone } from "@/lib/domain/zone";
 import { getPrayerData } from "@/lib/service/prayerData";
-import { loadLanguage } from "@/lib/i18n";
-import { dateText, prayerName } from "@/lib/i18n/translate";
+import { compactWidgetExtraTime, loadSettings } from "@/lib/data/settingsStore";
+import { resolveLanguage } from "@/lib/i18n/translate";
 
 import { Empty } from "./Empty";
-import { WaktuColumn, WaktuColumnProps } from "./WaktuColumn";
+import { TimesTable } from "./TimesTable";
 import { WaktuSolatWidgetProps } from "./WaktuSolat";
-import { WidgetContainer } from "./WidgetContainer";
+import { getWidgetColumns } from "./widgetColumns";
 
-function Column(props: WaktuColumnProps) {
-  return (
-    <WaktuColumn
-      textStyle={{ fontSize: 10 }}
-      wrapperStyle={{ marginVertical: 1 }}
-      {...props}
-    />
-  );
-}
-
+// The five prayers. When it is wide enough, it also shows the
+// extra time picked in Settings.
 export function WaktuSolatCompact(props: WaktuSolatWidgetProps) {
   const {
     date,
-    prayerTime: { fajr, syuruk, dhuhr, asr, maghrib, isha },
+    prayerTime,
     zone,
+    extraTime = "none",
     lang = "en",
+    size,
   } = props;
 
   return (
-    <WidgetContainer style={{ padding: 5 }}>
-      <FlexWidget
-        style={{
-          flexDirection: "row",
-          width: "match_parent",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <MonoTextWidget style={{ fontSize: 10 }}>
-          {dateText(lang, date)}
-        </MonoTextWidget>
-        <MonoTextWidget style={{ fontSize: 10 }}>
-          {getZoneDisplayName(zone)}
-        </MonoTextWidget>
-      </FlexWidget>
-
-      <FlexWidget
-        style={{
-          flexDirection: "row",
-          width: "match_parent",
-          marginTop: 2,
-        }}
-      >
-        <Column
-          date={date}
-          label={prayerName(lang, "fajr")}
-          start={fajr}
-          end={syuruk}
-        />
-        <Column
-          date={date}
-          label={prayerName(lang, "dhuhr")}
-          start={dhuhr}
-          end={asr}
-        />
-        <Column
-          date={date}
-          label={prayerName(lang, "asr")}
-          start={asr}
-          end={maghrib}
-        />
-        <Column
-          date={date}
-          label={prayerName(lang, "maghrib")}
-          start={maghrib}
-          end={isha}
-        />
-        <Column date={date} label={prayerName(lang, "isha")} start={isha} />
-      </FlexWidget>
-    </WidgetContainer>
+    <TimesTable
+      date={date}
+      zone={zone}
+      lang={lang}
+      look={{ fontSize: 10, padding: 5, gap: 2, margin: 1, border: 0 }}
+      columns={getWidgetColumns(prayerTime, "none", lang)}
+      wideColumns={getWidgetColumns(prayerTime, extraTime, lang)}
+      size={size}
+    />
   );
 }
 
@@ -98,13 +48,15 @@ async function updateWaktuSolatAndRender(props: WidgetTaskHandlerProps) {
     return;
   }
 
-  const lang = await loadLanguage();
+  const settings = await loadSettings();
   props.renderWidget(
     <WaktuSolatCompact
       date={date}
       zone={data.zone}
       prayerTime={data.waktuSolat.prayerTime}
-      lang={lang}
+      extraTime={compactWidgetExtraTime(settings)}
+      lang={resolveLanguage(settings.language)}
+      size={props.widgetInfo}
     />,
   );
 }
@@ -119,11 +71,8 @@ export async function waktuSolatCompactTaskHandler(
       break;
 
     case "WIDGET_UPDATE":
-      await updateWaktuSolatAndRender(props);
-      break;
-
     case "WIDGET_RESIZED":
-      // Not needed for now
+      await updateWaktuSolatAndRender(props);
       break;
 
     case "WIDGET_DELETED":
@@ -140,15 +89,17 @@ export async function requestWaktuSolatCompactUpdate(
   zone: Zone,
   prayerTime: PrayerTime,
 ) {
-  const lang = await loadLanguage();
+  const settings = await loadSettings();
   await requestWidgetUpdate({
     widgetName: "WaktuSolatCompact",
-    renderWidget: () => (
+    renderWidget: (size) => (
       <WaktuSolatCompact
         date={date}
         zone={zone}
         prayerTime={prayerTime}
-        lang={lang}
+        extraTime={compactWidgetExtraTime(settings)}
+        lang={resolveLanguage(settings.language)}
+        size={size}
       />
     ),
     widgetNotFound: () => {},

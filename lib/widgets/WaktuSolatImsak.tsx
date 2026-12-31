@@ -35,6 +35,7 @@ async function updateWaktuSolatImsakAndRender(props: WidgetTaskHandlerProps) {
       prayerTime={data.waktuSolat.prayerTime}
       extraTime={extraTime}
       lang={resolveLanguage(settings.language)}
+      size={props.widgetInfo}
     />,
   );
 }
@@ -49,11 +50,8 @@ export async function waktuSolatImsakWidgetTaskHandler(
       break;
 
     case "WIDGET_UPDATE":
-      await updateWaktuSolatImsakAndRender(props);
-      break;
-
     case "WIDGET_RESIZED":
-      // Not needed for now
+      await updateWaktuSolatImsakAndRender(props);
       break;
 
     case "WIDGET_DELETED":
@@ -74,13 +72,14 @@ export async function requestWaktuSolatImsakWidgetUpdate(
   const extraTime = imsakWidgetExtraTime(settings);
   await requestWidgetUpdate({
     widgetName: "WaktuSolatImsak",
-    renderWidget: () => (
+    renderWidget: (size) => (
       <WaktuSolat
         date={date}
         zone={zone}
         prayerTime={prayerTime}
         extraTime={extraTime}
         lang={resolveLanguage(settings.language)}
+        size={size}
       />
     ),
     widgetNotFound: () => {},

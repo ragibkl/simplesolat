@@ -87,6 +87,8 @@ Each run:
 `lib/service/waktuSolatWidget.ts`:
 
 - Multiple widget styles: Standard, Compact, Imsak, Large, Transparent
+- `lib/widgets/fit.ts` fits them to the size the home screen gives: tighter spacing first, then smaller text, and last without the date and place. They can be resized; Compact adds the extra time from Settings when it is wide enough
+- Some home screens report a size that is too big (e.g. ColorOS after Display size is changed), so `patches/react-native-android-widget` also shrinks a drawn widget that is larger than its space instead of cutting it off
 - All update in parallel via `Promise.all`
 - Updated on: date/zone/prayer time change, notification delivery, background task
 
